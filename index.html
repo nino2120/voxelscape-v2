@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoxelScape - Procedural Voxel Engine</title>
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #87CEEB; }
+        #blocker { position: absolute; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); z-index: 10; }
+        #instructions {
+            width: 100%; height: 100%; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; color: white;
+            font-family: sans-serif; cursor: pointer; text-align: center;
+        }
+        #crosshair {
+            position: absolute; top: 50%; left: 50%; width: 20px; height: 20px;
+            transform: translate(-50%, -50%); pointer-events: none; z-index: 5;
+        }
+        #crosshair::before, #crosshair::after { content: ''; position: absolute; background-color: rgba(255, 255, 255, 0.8); }
+        #crosshair::before { top: 0; left: 9px; width: 2px; height: 20px; }
+        #crosshair::after { top: 9px; left: 0; width: 20px; height: 2px; }
+
+        #ui-container { position: absolute; width: 100%; height: 100%; pointer-events: none; z-index: 5; font-family: 'Courier New', Courier, monospace; }
+        #debug-info { position: absolute; top: 10px; left: 10px; color: white; text-shadow: 1px 1px 2px black; font-size: 14px; }
+        #time-info { position: absolute; top: 30px; left: 10px; color: #ffcc00; text-shadow: 1px 1px 2px black; font-size: 16px; font-weight: bold; }
+        #hud { position: absolute; bottom: 60px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; }
+        #hearts { display: flex; gap: 4px; margin-bottom: 5px; }
+        .heart { width: 18px; height: 18px; background-color: #ff0000; clip-path: polygon(50% 15%, 80% 0%, 100% 20%, 100% 50%, 50% 100%, 0% 50%, 0% 20%, 20% 0%); }
+        .heart.empty { background-color: #444; }
+        
+        #death-screen { 
+            position: absolute; width: 100%; height: 100%; background-color: rgba(139, 0, 0, 0.6); 
+            display: none; flex-direction: column; justify-content: center; align-items: center; 
+            color: white; z-index: 20; text-shadow: 2px 2px 5px black;
+        }
+        #death-screen h1 { font-size: 64px; margin-bottom: 10px; }
+
+        #hotbar {
+            position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%);
+            display: flex; background: rgba(0, 0, 0, 0.4); padding: 2px; border: 2px solid #333;
+            pointer-events: none;
+        }
+        .slot {
+            width: 36px; height: 36px; border: 2px solid #555; margin: 2px;
+            display: flex; justify-content: center; align-items: center;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .slot.active { border-color: #ffffff; background: rgba(255, 255, 255, 0.3); }
+        .slot-icon { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
+    </style>
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+<body>
+    <div id="crosshair"></div>
+    <div id="ui-container">
+        <div id="debug-info">X: 0, Y: 0, Z: 0</div>
+        <div id="time-info">Day 1, 12:00</div>
+        <div id="hud">
+            <div id="hearts"></div>
+        </div>
+    </div>
+    <div id="death-screen">
+        <h1>You Died!</h1>
+        <p>Respawning in <span id="respawn-timer">3</span>...</p>
+    </div>
+    <div id="hotbar">
+        <div class="slot active" data-slot="0"></div>
+        <div class="slot" data-slot="1"></div>
+        <div class="slot" data-slot="2"></div>
+        <div class="slot" data-slot="3"></div>
+        <div class="slot" data-slot="4"></div>
+        <div class="slot" data-slot="5"></div>
+        <div class="slot" data-slot="6"></div>
+        <div class="slot" data-slot="7"></div>
+        <div class="slot" data-slot="8"></div>
+    </div>
+    <div id="blocker">
+        <div id="instructions">
+            <p id="play-text" style="font-size:36px">マップ生成中...</p>
+            <p>
+                WASD: 移動 | Space: ジャンプ/浮上 | Shift: ダッシュ | マウス: 視点移動<br>
+                左クリック: 破壊・攻撃 | 右クリック: 設置<br>
+                <strong>1-9キー / マウスホイール: インベントリ切り替え</strong><br>
+                <span style="font-size:14px; color:#ccc;">※岩盤は壊せません / 攻撃するとモブを飛ばせます / ESCでカーソル表示</span>
+            </p>
+        </div>
+    </div>
+
+    <script type="module" src="./js/main.js"></script>
+</body>
+</html>
